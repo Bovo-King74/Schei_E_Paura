@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Il mio portafoglio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f0;--sf:#fff;--ink:#14231e;--mu:#5d6c66;--ln:#d9e1dd;--up:#1c7a58;--dn:#b3412f;--ac:#14231e;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1815;--sf:#16221e;--ink:#e8efec;--mu:#93a39c;--ln:#2a3a34;--up:#4cc79a;--dn:#ef8a78;--ac:#e8efec}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+.big{font:500 clamp(40px,9vw,68px)/1 Newsreader,Georgia,serif;margin:4px 0}
+.mu{color:var(--mu)}.up{color:var(--up)}.dn{color:var(--dn)}
+.sec{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:18px;margin-top:16px}
+h2{font-size:16px;margin:0 0 12px}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.kpi{display:flex;flex-wrap:wrap;gap:28px;margin-top:10px}.kpi b{display:block;font-size:18px;font-weight:600}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--ln)}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--mu)}
+.bar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--up)}
+.row{margin:10px 0}.row span{display:flex;justify-content:space-between}
+svg{width:100%;height:auto;display:block}li{margin:6px 0}ul{padding-left:18px;margin:0}
+</style></head><body><main>
+<p class="mu" id="upd">Caricamento…</p>
+<div class="mu">Valore del portafoglio</div><div class="big" id="val">–</div>
+<div class="kpi" id="kpi"></div>
+<div class="sec"><h2>Andamento nel tempo</h2><div id="chart"></div></div>
+<div class="grid">
+<div class="sec"><h2>Composizione</h2><div id="alloc"></div></div>
+<div class="sec"><h2>Fondo di emergenza</h2><div id="fund"></div></div>
+</div>
+<div class="sec"><h2>Posizioni</h2><div class="wrap" id="pos"></div></div>
+<div class="grid">
+<div class="sec"><h2>Analisi</h2><ul id="ana"></ul></div>
+<div class="sec"><h2>Lista di osservazione</h2><div id="watch"></div></div>
+</div>
+<div class="sec"><h2>Ultime notifiche inviate</h2><ul id="al"></ul></div>
+</main><script>
+const $=i=>document.getElementById(i),eur=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n),
+pc=n=>(n>=0?'+':'')+n.toFixed(2).replace('.',',')+'%',cl=n=>n>=0?'up':'dn';
+fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
+$('upd').textContent=d.updated?'Aggiornato il '+new Date(d.updated).toLocaleString('it-IT'):'Nessun aggiornamento ancora: avvia il workflow su GitHub.';
+$('val').textContent=eur(d.value);
+const pnl=d.value-d.invested,pp=d.invested?pnl/d.invested*100:0;
+$('kpi').innerHTML=`<div><span class="mu">Investito</span><b>${eur(d.invested)}</b></div><div><span class="mu">Guadagno</span><b class="${cl(pnl)}">${eur(pnl)}</b></div><div><span class="mu">Rendimento</span><b class="${cl(pp)}">${pc(pp)}</b></div>`;
+const h=d.history;
+if(h.length<2)$('chart').innerHTML='<p class="mu">Il grafico compare dal secondo aggiornamento.</p>';
+else{const W=600,H=180,mx=Math.max(...h.map(x=>Math.max(x.v,x.i))),mn=Math.min(...h.map(x=>Math.min(x.v,x.i))),
+X=i=>i/(h.length-1)*W,Y=v=>H-8-(v-mn)/((mx-mn)||1)*(H-16),L=k=>h.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join('');
+$('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${L('i')}" fill="none" stroke="var(--mu)" stroke-dasharray="4 4"/><path d="${L('v')}" fill="none" stroke="var(--up)" stroke-width="2.5"/></svg><p class="mu">Linea piena: valore. Tratteggiata: capitale investito. ${h[0].d} → ${h.at(-1).d}</p>`}
+const P=d.positions;
+$('alloc').innerHTML=P.length?P.map(p=>`<div class="row"><span><b>${p.s}</b><span>${(p.val/d.value*100).toFixed(1)}%</span></span><div class="bar"><i style="width:${p.val/d.value*100}%"></i></div></div>`).join(''):'<p class="mu">Aggiungi un acquisto in portfolio.json.</p>';
+const f=d.fund,fp=Math.min(100,f.current/f.target*100);
+$('fund').innerHTML=`<div class="row"><span><b>${eur(f.current)}</b><span class="mu">obiettivo ${eur(f.target)}</span></span><div class="bar"><i style="width:${fp}%"></i></div></div><p class="mu">Completato al ${fp.toFixed(0)}%. Aggiorna "fund.current" in portfolio.json.</p>`;
+$('pos').innerHTML=P.length?`<table><tr><th>Titolo</th><th>Quote</th><th>Prezzo medio</th><th>Prezzo</th><th>Valore</th><th>Guadagno</th><th>Oggi</th></tr>${P.map(p=>`<tr><td><b>${p.s}</b></td><td>${p.qty}</td><td>${eur(p.avg)}</td><td>${eur(p.price)}</td><td>${eur(p.val)}</td><td class="${cl(p.pnl)}">${eur(p.pnl)} (${pc(p.pnl_pct)})</td><td class="${cl(p.day)}">${pc(p.day)}</td></tr>`).join('')}</table>`:'<p class="mu">Nessuna posizione. Registra il primo acquisto per iniziare.</p>';
+const a=[];
+if(P.length){const s=[...P].sort((x,y)=>y.pnl_pct-x.pnl_pct),top=[...P].sort((x,y)=>y.val-x.val)[0],pk=Math.max(...h.map(x=>x.v)),dd=pk?(d.value/pk-1)*100:0;
+a.push(`Miglior posizione: <b>${s[0].s}</b> (${pc(s[0].pnl_pct)}). Peggiore: <b>${s.at(-1).s}</b> (${pc(s.at(-1).pnl_pct)}).`,
+`Distanza dal massimo storico del tuo portafoglio: <b class="${cl(dd)}">${pc(dd)}</b>.`);
+if(P.length>1&&top.val/d.value>.6)a.push(`<b>${top.s}</b> pesa oltre il 60%: valuta se riequilibrare.`)}
+if(f.current<f.target)a.push('Il fondo di emergenza non è completo: è la priorità prima di aumentare il rischio.');
+$('ana').innerHTML=a.map(x=>`<li>${x}</li>`).join('')||'<li class="mu">Nessuna analisi disponibile.</li>';
+$('watch').innerHTML=d.watch.map(w=>`<div class="row"><span><b>${w.s}</b><span>${eur(w.price)} <span class="${cl(w.day)}">${pc(w.day)}</span></span></span></div>`).join('')||'<p class="mu">Vuota.</p>';
+$('al').innerHTML=d.alerts.slice(-8).reverse().map(x=>`<li><span class="mu">${x.d}</span> ${x.t.split('\n')[0]}</li>`).join('')||'<li class="mu">Ancora nessuna notifica.</li>'
+}).catch(()=>$('upd').textContent='Impossibile caricare data.json');
+</script></body></html>

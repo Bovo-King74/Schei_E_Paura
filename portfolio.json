@@ -1,0 +1,6 @@
+{
+  "alert_pct": 4,
+  "fund": {"target": 3000, "current": 0},
+  "watchlist": ["VWCE.DE", "IWDA.AS"],
+  "transactions": []
+}
