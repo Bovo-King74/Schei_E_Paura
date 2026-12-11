@@ -1,1 +1,35 @@
-{"updated":null,"value":0,"invested":0,"positions":[],"watch":[],"history":[],"fund":{"target":3000,"current":0},"alerts":[]}
+{
+ "updated": "2026-12-11T07:55Z",
+ "value": 0,
+ "invested": 0,
+ "positions": [],
+ "watch": [
+  {
+   "s": "VWCE.DE",
+   "price": 167.17999267578125,
+   "day": 0.6865812067842647
+  },
+  {
+   "s": "IWDA.AS",
+   "price": 128.3699951171875,
+   "day": 0.6192140420086645
+  }
+ ],
+ "history": [
+  {
+   "d": "2026-12-11",
+   "v": 0,
+   "i": 0
+  }
+ ],
+ "fund": {
+  "target": 3000,
+  "current": 0
+ },
+ "alerts": [
+  {
+   "d": "2026-12-11",
+   "t": "📊 Report settimanale\nValore: 0.00 € | Investito: 0.00 € | P&L: +0.00 € (+0.0%)"
+  }
+ ]
+}
