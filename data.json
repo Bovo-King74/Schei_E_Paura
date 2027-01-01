@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T21:42Z",
+ "updated": "2027-01-01T21:56Z",
  "value": 0,
  "invested": 0,
  "positions": [],
@@ -85,6 +85,11 @@
    "d": "2026-12-31",
    "v": 0,
    "i": 0
+  },
+  {
+   "d": "2027-01-01",
+   "v": 0,
+   "i": 0
   }
  ],
  "fund": {
@@ -102,6 +107,10 @@
   },
   {
    "d": "2026-12-25",
+   "t": "📊 Report settimanale\nValore: 0.00 € | Investito: 0.00 € | P&L: +0.00 € (+0.0%)"
+  },
+  {
+   "d": "2027-01-01",
    "t": "📊 Report settimanale\nValore: 0.00 € | Investito: 0.00 € | P&L: +0.00 € (+0.0%)"
   }
  ]
